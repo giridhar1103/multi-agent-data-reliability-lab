@@ -54,6 +54,7 @@ API idempotency keys bind to request hashes; reuse with a different request is a
 
 Artifact writes use temporary files followed by replacement. Completed runs return their existing result. The API is intended for one process / one Uvicorn worker. Horizontal scaling, distributed leases, cancellation, and multi-user auth are future work.
 
+
 ## **Agent contracts**
 
 | Role | Output | Boundary |
