@@ -32,16 +32,16 @@ The two topologies share tool evidence and call ceilings, but realized calls, pr
 
 ## **Live inference**
 
-Configure LAB_MODEL_BASE_URL, LAB_MODEL, and LAB_API_KEY for an HTTP chat-completions-compatible endpoint. The default transport requests JSON and validates against Pydantic schemas, with at most one retry per call and a persistent run-wide call ceiling.
-
-The optional host transport uses a model client already set up on the machine instead of an HTTP endpoint:
+Model calls go through LangChain. `LAB_MODEL_PROVIDER=openai` covers the OpenAI API and any endpoint compatible with it, set by `LAB_MODEL_BASE_URL`. `LAB_MODEL_PROVIDER=anthropic` uses the Claude API and ignores the base URL. Each request carries the output schema, and the reply is validated again with Pydantic, with at most one retry per call and a persistent run-wide call ceiling.
 
 ```sh
-export LAB_MODEL_TRANSPORT=host
-export LAB_MODEL=gpt-6.2-sol
+export LAB_MODEL_PROVIDER=anthropic
+export LAB_MODEL=claude-sonnet-5-6
+export LAB_API_KEY=your-key
 export LAB_MODEL_TIMEOUT=180
+export LAB_MAX_OUTPUT_TOKENS=8000
 reliability-lab eval --mode live --seeds 11 --output artifacts/live
 ```
 
-It disables shell and web tools, uses a fresh temporary directory and output schema, and rejects observed tool actions. It is not a locally hosted model and is not included in the Docker image. Set an exact model ID so results can be compared later. The value `default` leaves the choice to the client.
+Reasoning counts toward the output limit, so give reasoning models more room than the default 1,200 tokens. The model is offered no tools. Set an exact model ID so results can be compared later.
 

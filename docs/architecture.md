@@ -36,8 +36,7 @@ flowchart LR
     User[CLI or localhost browser] --> App[FastAPI and one worker]
     App <--> State[(SQLite WAL and LangGraph checkpoints)]
     App --> Model[Model adapter]
-    Model --> HTTP[User-configured HTTP inference]
-    Model -. host benchmark only .-> Hosted[Hosted OpenAI model]
+    Model --> HTTP[Claude API, OpenAI API or a compatible endpoint]
     App --> SQL[Short-lived SQL process]
     SQL --> Memory[(In-memory DuckDB snapshot)]
     App --> Files[(Reports and candidate patches)]
@@ -50,7 +49,7 @@ The Compose observability profile provisions Jaeger, Prometheus, and Grafana. Lo
 
 ## **State, recovery, and idempotency**
 
-API idempotency keys bind to request hashes; reuse with a different request is a conflict. A single worker atomically claims a queued run. Startup requeues interrupted jobs. LangGraph reloads their checkpoints. Parsed model outputs are cached by role/context/schema/model/transport; model-call reservations persist across restart. A crash after a provider request but before cache commit may consume another call on retry; exactly-once external inference is not promised.
+API idempotency keys bind to request hashes; reuse with a different request is a conflict. A single worker atomically claims a queued run. Startup requeues interrupted jobs. LangGraph reloads their checkpoints. Parsed model outputs are cached by role/context/schema/model/provider; model-call reservations persist across restart. A crash after a provider request but before cache commit may consume another call on retry; exactly-once external inference is not promised.
 
 Artifact writes use temporary files followed by replacement. Completed runs return their existing result. The API is intended for one process / one Uvicorn worker. Horizontal scaling, distributed leases, cancellation, and multi-user auth are future work.
 

@@ -72,7 +72,7 @@ docker compose down
 |---|---|
 | **LangGraph** | Separate agent contexts, parallel investigation, conditional routing, checkpoints |
 | **Pydantic** | Structured responses and validation of evidence references |
-| **Model adapter** | Configurable inference, bounded retries, call budgets, cached responses |
+| **LangChain** | Claude and OpenAI chat models with schema-checked output, bounded retries, call budgets, cached responses |
 | **DuckDB + SQLGlot** | Restricted SELECT queries, process deadlines, row and memory limits |
 | **Verification** | Expected values calculated independently of the candidate SQL |
 | **SQLite** | Run queue, restart recovery, idempotency, persisted events |
@@ -83,9 +83,10 @@ docker compose down
 
 ## **Use your own model**
 
-Copy `.env.example` to `.env` and configure a Chat Completions-compatible endpoint:
+Copy `.env.example` to `.env` and set a provider. `openai` covers the OpenAI API and any compatible endpoint:
 
 ```dotenv
+LAB_MODEL_PROVIDER=openai
 LAB_MODEL_BASE_URL=https://your-provider.example/v1
 LAB_MODEL=your-model-id
 LAB_API_KEY=your-key
@@ -93,11 +94,13 @@ LAB_MAX_MODEL_CALLS=8
 LAB_MAX_OUTPUT_TOKENS=1200
 ```
 
+**For Claude**, set `LAB_MODEL_PROVIDER=anthropic`, `LAB_MODEL=claude-sonnet-5-6` and your key. The base URL is not used. Raise `LAB_MAX_OUTPUT_TOKENS` to about 8000 for any reasoning model and leave `LAB_TEMPERATURE` empty.
+
 Run `docker compose up -d`, then select **Live** in the interface.
 
-**For Ollama**, use `http://host.docker.internal:11434/v1`, an installed model ID, and an empty API key. The model must support the adapter's JSON response format. Credentials stay on the server; incident context is sent to the endpoint you configure.
+**For Ollama**, use `http://host.docker.internal:11434/v1`, an installed model ID, and an empty API key. The model must support JSON schema output. Credentials stay on the server; incident context is sent to the endpoint you configure.
 
-**Demo mode** uses scripted policies. **Live mode** calls the configured model and reports provider failures without falling back to demo results. An optional host CLI transport is covered in the [evaluation guide](docs/evaluation.md#live-inference).
+**Demo mode** uses scripted policies. **Live mode** calls the configured model and reports provider failures without falling back to demo results. The [evaluation guide](docs/evaluation.md#live-inference) covers live benchmark runs.
 
 ## **Observability**
 

@@ -1,6 +1,6 @@
 # Live inference results
 
-A twelve-case run recorded on **2026-09-27** using a hosted OpenAI model through the host transport. Configuration: default model, seed 11, and an eight-call budget per investigation. The exact model version was not recorded.
+A twelve-case run recorded on **2026-09-27** using a hosted OpenAI model and an earlier version of the model client. Configuration: default model, seed 11, and an eight-call budget per investigation. The exact model version was not recorded.
 
 ## **Results**
 
