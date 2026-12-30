@@ -34,17 +34,14 @@ The two topologies share tool evidence and call ceilings, but realized calls, pr
 
 Configure LAB_MODEL_BASE_URL, LAB_MODEL, and LAB_API_KEY for an HTTP chat-completions-compatible endpoint. The default transport requests JSON and validates against Pydantic schemas, with at most one retry per call and a persistent run-wide call ceiling.
 
-To run the optional host transport with a signed-in Codex CLI:
+The optional host transport uses a model client already set up on the machine instead of an HTTP endpoint:
 
 ```sh
-export LAB_MODEL_TRANSPORT=codex
-export LAB_MODEL=codex-default
+export LAB_MODEL_TRANSPORT=host
+export LAB_MODEL=gpt-6.2-sol
 export LAB_MODEL_TIMEOUT=180
-reliability-lab eval --mode live --seeds 11 --output artifacts/codex
+reliability-lab eval --mode live --seeds 11 --output artifacts/live
 ```
 
-This optional transport runs headlessly, disables shell and web tools, uses a fresh temporary directory and output schema, and rejects observed tool actions. It is not a locally hosted model and is not included in the Docker image. codex-default identifies an unpinned CLI default; publish an exact explicit model ID for comparable future results.
-
-[Official non-interactive documentation](https://developers.openai.com/codex/noninteractive)
-and [configuration reference](https://developers.openai.com/codex/config-reference).
+It disables shell and web tools, uses a fresh temporary directory and output schema, and rejects observed tool actions. It is not a locally hosted model and is not included in the Docker image. Set an exact model ID so results can be compared later. The value `default` leaves the choice to the client.
 

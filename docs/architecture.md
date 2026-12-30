@@ -37,7 +37,7 @@ flowchart LR
     App <--> State[(SQLite WAL and LangGraph checkpoints)]
     App --> Model[Model adapter]
     Model --> HTTP[User-configured HTTP inference]
-    Model -. host benchmark only .-> Codex[Headless Codex]
+    Model -. host benchmark only .-> Hosted[Hosted OpenAI model]
     App --> SQL[Short-lived SQL process]
     SQL --> Memory[(In-memory DuckDB snapshot)]
     App --> Files[(Reports and candidate patches)]

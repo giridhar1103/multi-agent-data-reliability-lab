@@ -7,7 +7,7 @@ Validated on 2026-09-27. This release targets local synthetic SQL incident inves
 | Unit/integration suite | 27 tests passed locally; GitHub Actions test job passed |
 | Lint | `ruff check src tests scripts` passed |
 | Demo evaluation | 48/48 expected outcomes; zero model calls; [recorded rows](evals/demo/results.json) |
-| Live inference | 12 attempted cases, eight expected outcomes and four inference failures; [analysis](evals/headless/README.md) |
+| Live inference | 12 attempted cases, eight expected outcomes and four inference failures; [analysis](evals/live/README.md) |
 | Revised evaluation metadata | Additional 12/12 deterministic smoke cases passed |
 | Container | Linux CI built image, waited for health, and executed a verified repair |
 | Browser | Edge browser checks; trace, repair, verification tabs and mobile overflow checks |

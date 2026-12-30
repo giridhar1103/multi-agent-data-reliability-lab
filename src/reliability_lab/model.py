@@ -84,8 +84,8 @@ class Model:
                 user += "\nPrevious response failed validation or transport. Return every required schema field and valid enum value."
 
     def _complete(self, system, user, schema, headers):
-        if self.transport == "codex":
-            from reliability_lab.codex_transport import complete
+        if self.transport == "host":
+            from reliability_lab.host_transport import complete
 
             return complete(system, user, schema.model_json_schema(), self.name)
         if self.transport != "http":

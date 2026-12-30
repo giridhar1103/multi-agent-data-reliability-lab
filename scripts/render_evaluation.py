@@ -17,7 +17,7 @@ label((60, 103), "Recorded outcomes | Synthetic commerce incidents", 27)
 label((60, 163), "Expected outcome", 20, "#bcf781")
 label((370, 163), "Failed inference", 20, "#ffb47b")
 entries = []
-for folder, mode in (("demo", "Scripted demo"), ("headless", "Live headless")):
+for folder, mode in (("demo", "Scripted demo"), ("live", "Live model")):
     report = json.loads(Path(f"docs/evals/{folder}/results.json").read_text())
     for topology in ("single", "multi"):
         rows = [r for r in report["rows"] if r["topology"] == topology]
@@ -34,6 +34,6 @@ for i, (name, rows) in enumerate(entries):
         draw.rectangle((left + width * correct / len(rows), y, left + width, y + 35), fill="#ffb47b")
     label((1150, y), f"{correct}/{len(rows)}", 27)
 label((60, 680), "Demo: zero model calls. Authored policies; not a model accuracy benchmark.", 24)
-label((60, 725), "Live: unpinned CLI model; four inference failures. No architecture ranking.", 24)
-label((60, 770), "Source: docs/evals/{demo,headless}/results.json | 2026-09-27", 21, "#8c9eaa")
+label((60, 725), "Live: model version not recorded; four inference failures. No architecture ranking.", 24)
+label((60, 770), "Source: docs/evals/{demo,live}/results.json | 2026-09-27", 21, "#8c9eaa")
 image.save("docs/images/evaluation.png")

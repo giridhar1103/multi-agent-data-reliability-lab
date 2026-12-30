@@ -130,11 +130,11 @@ The suite compares single-agent and multi-agent runs across the same six inciden
 | Recorded run | Single-agent | Multi-agent | Interpretation |
 |---|---:|---:|---|
 | **Scripted demo** | 24/24 expected outcomes | 24/24 expected outcomes | Integration checks; zero model calls |
-| **Live headless** | 6/6 expected outcomes | 2/6 expected outcomes; 4 inference failures | Exploratory run with an unpinned CLI model |
+| **Live model** | 6/6 expected outcomes | 2/6 expected outcomes; 4 inference failures | Exploratory run; model version not recorded |
 
 The live run is too small and too confounded by inference failures to rank the two approaches. All attempted cases remain in the results.
 
-[**Methodology**](docs/evaluation.md) · [**Demo results**](docs/evals/demo/results.md) · [**Live failure analysis**](docs/evals/headless/README.md) · [**Validation**](docs/validation.md)
+[**Methodology**](docs/evaluation.md) · [**Demo results**](docs/evals/demo/results.md) · [**Live failure analysis**](docs/evals/live/README.md) · [**Validation**](docs/validation.md)
 
 <details>
 <summary><strong>Results chart and workspace gallery</strong></summary>

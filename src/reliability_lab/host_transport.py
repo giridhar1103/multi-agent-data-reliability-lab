@@ -11,7 +11,7 @@ from pathlib import Path
 def complete(system, user, schema, model):
     executable = shutil.which("codex")
     if not executable:
-        raise RuntimeError("Codex CLI is not installed; use HTTP transport in Docker")
+        raise RuntimeError("Host model client is not installed; use HTTP transport in Docker")
     with tempfile.TemporaryDirectory(prefix="reliability-inference-") as folder:
         root = Path(folder)
         schema_path, output = root / "schema.json", root / "answer.json"
@@ -38,7 +38,7 @@ def complete(system, user, schema, model):
             str(output),
             "--json",
         ]
-        if model != "codex-default":
+        if model != "default":
             command += ["--model", model]
         command += ["-"]
         result = subprocess.run(
@@ -52,7 +52,7 @@ def complete(system, user, schema, model):
         )
         if result.returncode or not output.exists():
             raise RuntimeError(
-                "Headless inference failed; check local Codex sign-in and model availability"
+                "Host inference failed; check the client setup and model availability"
             )
         usage = {}
         for line in result.stdout.splitlines():
