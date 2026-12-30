@@ -1,8 +1,8 @@
 import json
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
+from model_server import ModelServer
 
 from reliability_lab.api import create_app
 from reliability_lab.contracts import Finding, RunRequest
@@ -25,46 +25,51 @@ def test_api_idempotency_conflict_validation_and_metrics(tmp_path):
     assert client.get("/").status_code == 200
 
 
-def test_model_strict_json_cache_budget_and_no_credentials_in_events(tmp_path, monkeypatch):
+FINDING = {
+    "cause": "unknown",
+    "explanation": "Insufficient evidence",
+    "evidence_ids": ["metric.contract"],
+}
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_model_strict_json_cache_budget_and_no_credentials_in_events(
+    tmp_path, monkeypatch, provider
+):
     store = Store(tmp_path)
     run_id = store.create(RunRequest(mode="live").model_dump())
     monkeypatch.setenv("LAB_MAX_MODEL_CALLS", "1")
     monkeypatch.setenv("LAB_API_KEY", "test-secret")
-    calls = []
-    real_client = httpx.Client
+    monkeypatch.setenv("LAB_MODEL_PROVIDER", provider)
+    with ModelServer(FINDING) as api:
+        monkeypatch.setenv("LAB_MODEL_BASE_URL", api.url)
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", api.url)
+        model = Model(store, run_id)
+        assert model.ask("review", {}, Finding).cause.value == "unknown"
+        model.ask("review", {}, Finding)
+        assert len(api.requests) == 1
+        with pytest.raises(RuntimeError, match="budget"):
+            model.ask("other-role", {}, Finding)
+    _, headers, body = api.requests[0]
+    assert "test-secret" in str(headers)
+    assert body["max_tokens"] == 1200
+    assert "evidence_ids" in json.dumps(body.get("response_format") or body.get("output_config"))
+    events = store.events(run_id)
+    assert "test-secret" not in json.dumps(events)
+    usage = [e["detail"]["usage"] for e in events if e["role"] == "model_usage"]
+    assert usage == [{"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}]
 
-    def handler(request):
-        calls.append(request)
-        return httpx.Response(
-            200,
-            json={
-                "choices": [
-                    {
-                        "message": {
-                            "content": json.dumps(
-                                {
-                                    "cause": "unknown",
-                                    "explanation": "Insufficient evidence",
-                                    "evidence_ids": ["metric.contract"],
-                                }
-                            )
-                        }
-                    }
-                ],
-                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
-            },
-        )
 
-    monkeypatch.setattr(
-        httpx, "Client", lambda **kwargs: real_client(transport=httpx.MockTransport(handler))
-    )
-    model = Model(store, run_id)
-    assert model.ask("review", {}, Finding).cause.value == "unknown"
-    model.ask("review", {}, Finding)
-    assert len(calls) == 1
-    with pytest.raises(RuntimeError, match="budget"):
-        model.ask("other-role", {}, Finding)
-    assert "test-secret" not in json.dumps(store.events(run_id))
+def test_declined_reply_uses_the_budget_and_fails(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    run_id = store.create(RunRequest(mode="live").model_dump())
+    monkeypatch.setenv("LAB_API_KEY", "k")
+    monkeypatch.setenv("LAB_MODEL_PROVIDER", "anthropic")
+    with ModelServer(FINDING, stop="refusal") as api:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", api.url)
+        with pytest.raises(RuntimeError, match="no demo fallback"):
+            Model(store, run_id).ask("review", {}, Finding)
+    assert len(api.requests) == 2
 
 
 def test_live_failure_is_not_reported_as_demo_success(tmp_path, monkeypatch):
